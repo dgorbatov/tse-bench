@@ -37,7 +37,7 @@ pip install -q -e . 2>&1 | tail -1
 log "starting dashboard on :$PORT (view /logs to follow this bootstrap)"
 pkill -f tsebench.report.dashboard 2>/dev/null || true
 nohup python -m tsebench.report.dashboard --results results --outputs outputs \
-    --logs logs --port "$PORT" >logs/dashboard.log 2>&1 &
+    --logs logs --manifest "$MANIFEST" --clips 6 --port "$PORT" >logs/dashboard.log 2>&1 &
 
 # ---- 2. data: LibriSpeech test-clean ----------------------------------------
 if [ ! -d "$LS_ROOT" ]; then
