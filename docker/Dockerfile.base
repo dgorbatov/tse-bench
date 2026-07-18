@@ -1,0 +1,21 @@
+# Shared base: CUDA runtime + uv + the tsebench core package.
+# Model/scoring images build FROM this and add their own requirements layer.
+FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    UV_SYSTEM_PYTHON=1 \
+    UV_LINK_MODE=copy
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3 python3-pip git ffmpeg libsndfile1 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+WORKDIR /workspace
+# Core package (no heavy deps) — model images install their own stacks on top.
+COPY pyproject.toml README.md ./
+COPY tsebench ./tsebench
+RUN uv pip install --no-deps -e .

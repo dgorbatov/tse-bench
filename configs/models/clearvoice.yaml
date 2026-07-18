@@ -1,0 +1,9 @@
+name: clearvoice
+# ClearerVoice-Studio target-speaker-extraction model.
+# https://github.com/modelscope/ClearerVoice-Studio
+native_sr: 16000
+checkpoint: MossFormer2_SE_48K   # replace with the TSE checkpoint id you use
+docker_service: clearvoice
+notes: >
+  Easiest adapter — pip-installable, NumPy in / NumPy out. Use as the smoke-test
+  model to validate the full inference->scoring loop before adding others.

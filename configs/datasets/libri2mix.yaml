@@ -1,0 +1,8 @@
+name: libri2mix
+# Paths are host paths; docker-compose mounts them read-only into containers.
+libri2mix_root: /data/librimix_out      # contains <subset>/{mix_clean,s1,s2}
+librispeech_root: /data/LibriSpeech     # source of enrollment cues
+subset: wav16k/min/test
+sr: 16000
+both_speakers: true                     # extract s1 and s2 (2x the tasks)
+manifest: data/manifests/libri2mix_test.jsonl

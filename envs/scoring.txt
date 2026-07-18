@@ -1,0 +1,14 @@
+# Shared scoring stack (model-agnostic). Installed via uv in the scoring image.
+torch>=2.1
+torchaudio>=2.1
+torchmetrics[audio]>=1.3
+pesq>=0.0.4
+pystoi>=0.4
+speechbrain>=1.0
+onnxruntime>=1.17
+numpy>=1.24
+soundfile>=0.12
+librosa>=0.10
+pandas>=2.0
+tqdm>=4.66
+# openai-whisper>=20231117   # uncomment to enable WER

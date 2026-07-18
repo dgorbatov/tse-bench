@@ -1,0 +1,7 @@
+name: usef_tse
+# USEF-TSE (Universal Speaker Embedding Free TSE). Current SOTA on WSJ0-2mix.
+# https://arxiv.org/pdf/2409.02615
+native_sr: 16000
+checkpoint: usef_tfgridnet      # replace with released checkpoint path
+docker_service: usef_tse
+notes: Research repo — validates that the adapter pattern absorbs messy code.

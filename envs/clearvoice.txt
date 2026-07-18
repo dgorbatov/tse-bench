@@ -1,0 +1,7 @@
+# ClearerVoice-Studio inference stack. Pinned inside its own image so it can't
+# collide with other models' torch/numpy constraints.
+clearvoice
+numpy>=1.24
+soundfile>=0.12
+librosa>=0.10
+tqdm>=4.66

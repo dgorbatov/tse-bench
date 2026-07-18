@@ -1,0 +1,14 @@
+# Top-level benchmark config: which models × dataset × metrics to run.
+dataset: libri2mix           # -> configs/datasets/libri2mix.yaml
+target_sr: 16000
+
+models:                      # each -> configs/models/<name>.yaml + a docker service
+  - clearvoice
+  - wesep
+  - usef_tse
+
+metrics:
+  intrusive: [si_sdri, sdri, pesq, estoi]
+  non_intrusive: [dnsmos]
+  speaker: [ecapa_cosine]
+  intelligibility: []        # add `whisper_wer` to enable (heavier)

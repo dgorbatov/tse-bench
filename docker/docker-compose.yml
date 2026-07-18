@@ -1,0 +1,35 @@
+# Isolated inference services + one shared scoring service.
+#
+# Build the base first:  docker build -f docker/Dockerfile.base -t tsebench-base .
+# Then:                   docker compose -f docker/docker-compose.yml build
+#
+# Host data lives under ./data (datasets), ./outputs (estimates), ./results.
+# Set LIBRIMIX_ROOT / LIBRISPEECH_ROOT in a .env file to mount your corpora.
+
+x-gpu: &gpu
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
+
+x-volumes: &volumes
+  - ../data:/workspace/data
+  - ../outputs:/workspace/outputs
+  - ../results:/workspace/results
+  - ${LIBRIMIX_ROOT:-../data/librimix_out}:/data/librimix_out:ro
+  - ${LIBRISPEECH_ROOT:-../data/LibriSpeech}:/data/LibriSpeech:ro
+
+services:
+  clearvoice:
+    build: {context: .., dockerfile: docker/Dockerfile.clearvoice}
+    <<: *gpu
+    volumes: *volumes
+
+  # wesep / usef_tse: add analogous services once their Dockerfiles exist.
+
+  scoring:
+    build: {context: .., dockerfile: docker/Dockerfile.scoring}
+    volumes: *volumes

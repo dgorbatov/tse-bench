@@ -1,0 +1,37 @@
+[project]
+name = "tsebench"
+version = "0.1.0"
+description = "Benchmark harness for Target Speaker Extraction (inference + metrics)"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "soundfile>=0.12",
+    "librosa>=0.10",
+    "pyyaml>=6.0",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+# Shared scoring stack (the model-agnostic stage). Kept separate from model
+# stacks so it never inherits their pinned torch/numpy constraints.
+scoring = [
+    "torch>=2.1",
+    "torchaudio>=2.1",
+    "torchmetrics[audio]>=1.3",
+    "pesq>=0.0.4",
+    "pystoi>=0.4",
+    "speechbrain>=1.0",        # ECAPA-TDNN speaker embeddings
+    "onnxruntime>=1.17",       # DNSMOS
+    "pandas>=2.0",
+    "openai-whisper>=20231117; extra == 'wer'",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tsebench"]
+
+[tool.uv]
+package = true

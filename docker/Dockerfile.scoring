@@ -1,0 +1,7 @@
+# Scoring image: the one shared, model-agnostic metrics stack.
+FROM tsebench-base:latest
+
+COPY envs/scoring.txt /tmp/scoring.txt
+RUN uv pip install -r /tmp/scoring.txt
+
+ENTRYPOINT ["python3", "-m", "tsebench.metrics.aggregate"]

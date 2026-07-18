@@ -1,0 +1,17 @@
+# data & artifacts
+/data/
+/outputs/
+!/data/manifests/.gitkeep
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.uv/
+uv.lock.bak
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,8 @@
+# ClearerVoice-Studio inference image (isolated dep stack).
+FROM tsebench-base:latest
+
+COPY envs/clearvoice.txt /tmp/clearvoice.txt
+RUN uv pip install -r /tmp/clearvoice.txt
+
+# Adapter is imported via the registry at runtime.
+ENTRYPOINT ["python3", "-m", "tsebench.inference.runner", "--model", "clearvoice"]

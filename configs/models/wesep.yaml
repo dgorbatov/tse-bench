@@ -1,0 +1,6 @@
+name: wesep
+# WeSep TSE toolkit. https://github.com/wenet-e2e/wesep
+# Also the source of the canonical Libri2Mix enrollment protocol.
+native_sr: 16000
+checkpoint: bsrnn_libri2mix     # replace with the model-zoo id you download
+docker_service: wesep
