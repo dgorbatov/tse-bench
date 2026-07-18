@@ -25,6 +25,8 @@ log "installing system + python deps"
 apt-get update -qq && apt-get install -y -qq ffmpeg libsndfile1 sox git wget >/dev/null 2>&1
 pip install -q --upgrade pip
 pip install -q numpy soundfile librosa tqdm pyyaml pesq pystoi pandas speechbrain
+# torch/torchaudio are baked into the runpod image; install only if missing.
+python -c "import torch, torchaudio" 2>/dev/null || pip install -q torch torchaudio
 pip install -q -e . 2>&1 | tail -1
 
 # ---- 1. dashboard up EARLY (serves / and /logs over the HTTP proxy) ----------
