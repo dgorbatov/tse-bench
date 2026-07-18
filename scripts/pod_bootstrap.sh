@@ -16,6 +16,10 @@ DEVICE="${DEVICE:-cuda}"
 MANIFEST="data/manifests/mini.jsonl"
 LS_ROOT="/workspace/LibriSpeech/test-clean"
 export PYTHONUNBUFFERED=1
+# runpod images ship an externally-managed system Python (PEP 668) — allow pip.
+export PIP_BREAK_SYSTEM_PACKAGES=1
+export PIP_ROOT_USER_ACTION=ignore
+export PIP_DISABLE_PIP_VERSION_CHECK=1
 mkdir -p results outputs data/manifests logs
 
 log(){ echo "[$(date +%H:%M:%S)] $*"; }
