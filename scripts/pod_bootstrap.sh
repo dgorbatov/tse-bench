@@ -27,7 +27,13 @@ pip install -q --upgrade pip
 pip install -q numpy soundfile librosa tqdm pyyaml pesq pystoi pandas speechbrain
 pip install -q -e . 2>&1 | tail -1
 
-# ---- 1. data: LibriSpeech test-clean ----------------------------------------
+# ---- 1. dashboard up EARLY (serves / and /logs over the HTTP proxy) ----------
+log "starting dashboard on :$PORT (view /logs to follow this bootstrap)"
+pkill -f tsebench.report.dashboard 2>/dev/null || true
+nohup python -m tsebench.report.dashboard --results results --outputs outputs \
+    --logs logs --port "$PORT" >logs/dashboard.log 2>&1 &
+
+# ---- 2. data: LibriSpeech test-clean ----------------------------------------
 if [ ! -d "$LS_ROOT" ]; then
   log "downloading LibriSpeech test-clean (~346MB)"
   ( cd /workspace && wget -q https://www.openslr.org/resources/12/test-clean.tar.gz \
@@ -36,13 +42,7 @@ fi
 
 log "building mini test set (n=$N_MIX)"
 python -m tsebench.data.make_mini_testset --librispeech-root "$LS_ROOT" \
-    --out-dir data/mini --manifest "$MANIFEST" --n-mix "$N_MIX" --sr 16000
-
-# ---- 2. dashboard up immediately --------------------------------------------
-log "starting dashboard on :$PORT"
-pkill -f tsebench.report.dashboard 2>/dev/null || true
-nohup python -m tsebench.report.dashboard --results results --outputs outputs \
-    --port "$PORT" >logs/dashboard.log 2>&1 &
+    --out-dir data/mini --manifest "$MANIFEST" --n-mix "$N_MIX" --sr 16000 2>&1 | tee logs/data.log
 
 score(){ python -m tsebench.metrics.aggregate --manifest "$MANIFEST" \
            --outputs outputs --results results 2>&1 | tee -a logs/score.log; }

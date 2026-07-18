@@ -68,21 +68,46 @@ def _render(results_dir: Path, outputs_dir: Path) -> str:
                         table=table, status=status)
 
 
+def _render_logs(logs_dir: Path) -> str:
+    """Plain-text tail of every bootstrap log — debuggable over the HTTP proxy
+    without SSH."""
+    if not logs_dir.is_dir():
+        return "no logs/ dir yet"
+    out = []
+    for lg in sorted(logs_dir.glob("*.log")):
+        try:
+            tail = lg.read_text(errors="replace").splitlines()[-120:]
+        except Exception as e:
+            tail = [f"<unreadable: {e}>"]
+        out.append(f"===== {lg.name} (last {len(tail)} lines) =====")
+        out.extend(tail)
+        out.append("")
+    return "\n".join(out) or "logs empty"
+
+
 class Handler(BaseHTTPRequestHandler):
     results_dir = Path("results")
     outputs_dir = Path("outputs")
+    logs_dir = Path("logs")
 
     def do_GET(self):  # noqa: N802
-        if self.path.rstrip("/") in ("", "/health"):
-            body = ("ok" if self.path.endswith("health")
-                    else _render(self.results_dir, self.outputs_dir)).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+        route = self.path.rstrip("/")
+        if route == "/health":
+            self._send("ok", "text/plain")
+        elif route == "/logs":
+            self._send(_render_logs(self.logs_dir), "text/plain")
+        elif route in ("", "/"):
+            self._send(_render(self.results_dir, self.outputs_dir), "text/html")
         else:
             self.send_error(404)
+
+    def _send(self, text: str, ctype: str) -> None:
+        body = text.encode()
+        self.send_response(200)
+        self.send_header("Content-Type", f"{ctype}; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def log_message(self, *a):  # silence
         pass
@@ -92,10 +117,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Serve the live leaderboard.")
     ap.add_argument("--results", type=Path, default=Path("results"))
     ap.add_argument("--outputs", type=Path, default=Path("outputs"))
+    ap.add_argument("--logs", type=Path, default=Path("logs"))
     ap.add_argument("--port", type=int, default=8080)
     args = ap.parse_args()
     Handler.results_dir = args.results
     Handler.outputs_dir = args.outputs
+    Handler.logs_dir = args.logs
     srv = ThreadingHTTPServer(("0.0.0.0", args.port), Handler)
     print(f"[dashboard] serving on 0.0.0.0:{args.port} (results={args.results})", flush=True)
     srv.serve_forever()
